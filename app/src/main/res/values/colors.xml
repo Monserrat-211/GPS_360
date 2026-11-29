@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <color name="primary">#2C341B</color>
+    <color name="secondary">#445A14</color>
+    <color name="morning_blue">#54582F</color>
+    <color name="background">#D3D4B4</color>
+    <color name="white">#FFFFFF</color>
 </resources>

@@ -5,4 +5,5 @@
     <color name="morning_blue">#54582F</color>
     <color name="background">#D3D4B4</color>
     <color name="white">#FFFFFF</color>
+    <color name="dark">#001F00</color>
 </resources>

@@ -1,0 +1,25 @@
+package mx.edu.uth.gps_360.ws;
+
+import mx.edu.uth.gps_360.dto.CoordenadaResponse;
+import mx.edu.uth.gps_360.dto.UsuarioResponse;
+import retrofit2.Call;
+import retrofit2.http.GET;
+import retrofit2.http.Query;
+
+public interface WebApiService {
+
+    @GET("login.php")
+    Call<UsuarioResponse> validaAcceso(
+            @Query("user") String username,
+            @Query("pass") String password
+    );
+    @GET("guardar_coordenada.php")
+    Call<CoordenadaResponse> guardarCoordenada(
+            @Query("usuario") String usuario,
+            @Query("trayecto") String trayecto,
+            @Query("latitud") double latitud,
+            @Query("longitud") double longitud
+    );
+
+
+}

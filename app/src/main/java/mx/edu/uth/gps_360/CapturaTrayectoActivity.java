@@ -25,6 +25,12 @@ import com.android.volley.RequestQueue;
 import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
 
+import mx.edu.uth.gps_360.dto.CoordenadaResponse;
+import mx.edu.uth.gps_360.ws.WebApiAdapter;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
 public class CapturaTrayectoActivity extends AppCompatActivity {
 
     private EditText edtNombreTrayecto;
@@ -58,7 +64,6 @@ public class CapturaTrayectoActivity extends AppCompatActivity {
     private String usuario = "admin";
 
     private String nombreTrayecto = "";
-    private static final String URL_GUARDAR = "https://davidromero.io/danielperez/ws_app/ws/guardar_coordenada.php";
 
     private Runnable cronometro = new Runnable() {
         @Override
@@ -66,30 +71,18 @@ public class CapturaTrayectoActivity extends AppCompatActivity {
 
             if (capturando && !pausado) {
 
-                long tiempoActual =
-                        System.currentTimeMillis()
-                                - tiempoInicio;
+                long tiempoActual = System.currentTimeMillis() - tiempoInicio;
 
-                int segundos =
-                        (int) (tiempoActual / 1000);
+                int segundos = (int) (tiempoActual / 1000);
 
-                int minutos =
-                        segundos / 60;
+                int minutos = segundos / 60;
 
-                int horas =
-                        minutos / 60;
+                int horas = minutos / 60;
 
                 segundos %= 60;
                 minutos %= 60;
 
-                txtTiempo.setText(
-                        String.format(
-                                "Tiempo: %02d:%02d:%02d",
-                                horas,
-                                minutos,
-                                segundos
-                        )
-                );
+                txtTiempo.setText(String.format("Tiempo: %02d:%02d:%02d", horas, minutos, segundos));
 
                 handler.postDelayed(this, 1000);
             }
@@ -102,8 +95,7 @@ public class CapturaTrayectoActivity extends AppCompatActivity {
 
         setContentView(R.layout.activity_captura_trayecto);
 
-        fusedLocationClient =
-                LocationServices.getFusedLocationProviderClient(this);
+        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
 
         edtNombreTrayecto =
                 findViewById(R.id.edtNombreTrayecto);
@@ -211,23 +203,16 @@ public class CapturaTrayectoActivity extends AppCompatActivity {
 
             edtNombreTrayecto.setText("");
 
-            txtTiempo.setText(
-                    "Tiempo: 00:00:00"
+            txtTiempo.setText("Tiempo: 00:00:00"
             );
 
-            txtDistancia.setText(
-                    "Distancia: 0 m"
+            txtDistancia.setText("Distancia: 0 m"
             );
 
-            txtPuntos.setText(
-                    "Puntos: 0"
+            txtPuntos.setText("Puntos: 0"
             );
 
-            Toast.makeText(
-                    CapturaTrayectoActivity.this,
-                    "Trayecto guardado correctamente",
-                    Toast.LENGTH_LONG
-            ).show();
+            Toast.makeText(CapturaTrayectoActivity.this, "Trayecto guardado correctamente", Toast.LENGTH_LONG).show();
 
         });
     }
@@ -235,10 +220,7 @@ public class CapturaTrayectoActivity extends AppCompatActivity {
     private void iniciarGPS() {
 
         LocationRequest locationRequest =
-                new LocationRequest.Builder(
-                        Priority.PRIORITY_HIGH_ACCURACY,
-                        5000
-                ).build();
+                new LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 5000).build();
 
         locationCallback =
                 new LocationCallback() {
@@ -265,9 +247,7 @@ public class CapturaTrayectoActivity extends AppCompatActivity {
                 != PackageManager.PERMISSION_GRANTED) {
 
             ActivityCompat.requestPermissions(
-                    this,
-                    new String[]{
-                            Manifest.permission.ACCESS_FINE_LOCATION
+                    this, new String[]{Manifest.permission.ACCESS_FINE_LOCATION
                     },
                     100
             );
@@ -290,55 +270,40 @@ public class CapturaTrayectoActivity extends AppCompatActivity {
 
         totalPuntos++;
 
-        txtPuntos.setText(
-                "Puntos: " + totalPuntos
-        );
+        txtPuntos.setText("Puntos: " + totalPuntos);
 
         if (ultimaUbicacion != null) {
 
-            distanciaTotal +=
-                    ultimaUbicacion.distanceTo(location);
+            distanciaTotal += ultimaUbicacion.distanceTo(location);
 
-            txtDistancia.setText(
-                    String.format(
-                            "Distancia: %.2f m",
-                            distanciaTotal
-                    )
-            );
+            txtDistancia.setText(String.format("Distancia: %.2f m", distanciaTotal));
         }
 
-        guardarCoordenada(
-                location.getLatitude(),
-                location.getLongitude()
-        );
+        guardarCoordenada(location.getLatitude(), location.getLongitude());
         ultimaUbicacion = location;
     }
     private void guardarCoordenada(
             double latitud,
             double longitud) {
 
-        String url =
-                URL_GUARDAR
-                        + "?usuario=" + usuario
-                        + "&trayecto=" + nombreTrayecto
-                        + "&latitud=" + latitud
-                        + "&longitud=" + longitud;
+        WebApiAdapter.getApiService().guardarCoordenada(usuario, nombreTrayecto, latitud, longitud).enqueue(new Callback<CoordenadaResponse>() {
 
-        RequestQueue queue =
-                Volley.newRequestQueue(this);
+                    @Override
+                    public void onResponse(
+                            Call<CoordenadaResponse> call, Response<CoordenadaResponse> response) {
 
-        StringRequest request =
-                new StringRequest(
-                        Request.Method.GET,
-                        url,
-                        response -> {
+                        if (response.isSuccessful() && response.body() != null) {
 
-                        },
-                        error -> {
+                            Toast.makeText(CapturaTrayectoActivity.this, response.body().getMensaje(), Toast.LENGTH_SHORT).show();
+                        }
+                    }
 
-                        });
+                    @Override
+                    public void onFailure(Call<CoordenadaResponse> call, Throwable t) {
 
-        queue.add(request);
+                        Toast.makeText(CapturaTrayectoActivity.this, "Error: " + t.getMessage(), Toast.LENGTH_LONG).show();
+                    }
+                });
     }
 
     @Override
@@ -347,19 +312,11 @@ public class CapturaTrayectoActivity extends AppCompatActivity {
             @NonNull String[] permissions,
             @NonNull int[] grantResults) {
 
-        super.onRequestPermissionsResult(
-                requestCode,
-                permissions,
-                grantResults
-        );
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
 
         if (requestCode == 100) {
 
-            if (grantResults.length > 0 &&
-                    grantResults[0]
-                            == PackageManager.PERMISSION_GRANTED) {
-
-                iniciarGPS();
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {iniciarGPS();
             }
         }
     }

@@ -37,7 +37,7 @@
         android:layout_width="match_parent"
         android:layout_height="50dp"
         android:hint="Usuario"
-        android:textColor="@color/dark"
+        android:textColorHint="@color/dark"
         android:textSize="18sp"/>
 
     <EditText
@@ -46,7 +46,7 @@
         android:layout_height="50dp"
         android:hint="Contraseña"
         android:inputType="textPassword"
-        android:textColor="@color/dark"
+        android:textColorHint="@color/dark"
         android:textSize="18sp"/>
 
     <Button

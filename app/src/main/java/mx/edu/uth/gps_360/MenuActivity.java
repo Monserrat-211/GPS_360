@@ -1,5 +1,6 @@
 package mx.edu.uth.gps_360;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.Toast;
@@ -23,16 +24,45 @@ public class MenuActivity extends AppCompatActivity {
         btnMapa = findViewById(R.id.btnMapa);
         btnAcerca = findViewById(R.id.btnAcerca);
 
-        btnCapturar.setOnClickListener(v ->
-                Toast.makeText(this, "Capturar Trayecto", Toast.LENGTH_SHORT).show());
+        btnCapturar.setOnClickListener(v -> {
+
+            Intent intent = new Intent(
+                    MenuActivity.this,
+                    CapturaTrayectoActivity.class
+            );
+
+            startActivity(intent);
+
+        });
 
         btnLista.setOnClickListener(v ->
-                Toast.makeText(this, "Lista de Trayectos", Toast.LENGTH_SHORT).show());
+
+                Toast.makeText(
+                        MenuActivity.this,
+                        "Lista de Trayectos",
+                        Toast.LENGTH_SHORT
+                ).show()
+
+        );
 
         btnMapa.setOnClickListener(v ->
-                Toast.makeText(this, "Mapa", Toast.LENGTH_SHORT).show());
+
+                Toast.makeText(
+                        MenuActivity.this,
+                        "Mapa",
+                        Toast.LENGTH_SHORT
+                ).show()
+
+        );
 
         btnAcerca.setOnClickListener(v ->
-                Toast.makeText(this, "GPS 360 v1.0", Toast.LENGTH_SHORT).show());
+
+                Toast.makeText(
+                        MenuActivity.this,
+                        "GPS 360 v1.0",
+                        Toast.LENGTH_SHORT
+                ).show()
+
+        );
     }
 }

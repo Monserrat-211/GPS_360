@@ -1,64 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="12dp"
-    app:cardBackgroundColor="#4A5328"
-    app:cardCornerRadius="18dp"
-    app:cardElevation="3dp">
+    android:layout_marginBottom="10dp"
+    android:background="#4A5328"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="14dp">
 
     <LinearLayout
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="18dp"
-        android:paddingVertical="14dp">
-        <ImageView
-            android:layout_width="22dp"
-            android:layout_height="22dp"
-            android:src="@android:drawable/ic_dialog_map"
-            app:tint="#F2EFE4" />
+        android:layout_weight="1"
+        android:orientation="vertical">
 
-        <View
-            android:layout_width="5dp"
-            android:layout_height="38dp"
-            android:layout_marginEnd="14dp"
-            android:background="#252916" />
-
-        <LinearLayout
-            android:layout_width="0dp"
+        <TextView
+            android:id="@+id/tvNombre"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
+            android:text="Nombre del trayecto"
+            android:textColor="#FFFFFF"
+            android:textSize="17sp"
+            android:textStyle="bold" />
 
-            <TextView
-                android:id="@+id/tvNombre"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="Ruta Campus - Centro"
-                android:textColor="#F2EFE4"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvDetalle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="Distancia: 4.2 km • 30 nov 2026"
-                android:textColor="#D9D6BE"
-                android:textSize="13sp" />
-        </LinearLayout>
-
-        <ImageView
-            android:layout_width="22dp"
-            android:layout_height="22dp"
-            android:src="@android:drawable/ic_dialog_map"
-            app:tint="#F2EFE4" />
-
+        <TextView
+            android:id="@+id/tvDetalle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Puntos: 0 • Sin fecha"
+            android:textColor="#E6E3D3"
+            android:textSize="13sp" />
     </LinearLayout>
-</androidx.cardview.widget.CardView>
+
+    <ImageButton
+        android:id="@+id/btnOpciones"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:clickable="true"
+        android:contentDescription="Opciones del trayecto"
+        android:focusable="true"
+        android:src="@android:drawable/ic_menu_more"
+        app:tint="#FFFFFF" />
+
+</LinearLayout>

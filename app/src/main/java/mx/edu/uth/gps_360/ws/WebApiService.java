@@ -32,4 +32,9 @@ public interface WebApiService {
             @Query("usuario") String usuario,
             @Query("trayecto") String trayecto
     );
+    @GET("eliminar_trayecto.php")
+    Call<CoordenadasTrayectoResponse> EliminarTrayecto(
+            @Query("trayecto") String trayecto
+
+    );
 }

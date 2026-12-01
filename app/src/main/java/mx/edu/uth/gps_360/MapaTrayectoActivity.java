@@ -1,8 +1,10 @@
 package mx.edu.uth.gps_360;
 
+import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
+import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -45,6 +47,7 @@ public class MapaTrayectoActivity extends AppCompatActivity {
     private String usuario;
     private String nombreTrayecto;
 
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -85,6 +88,7 @@ public class MapaTrayectoActivity extends AppCompatActivity {
         });
 
         cargarRuta();
+
     }
 
     private void cargarRuta() {

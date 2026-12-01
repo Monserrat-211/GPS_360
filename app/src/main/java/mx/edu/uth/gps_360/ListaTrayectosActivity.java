@@ -1,14 +1,18 @@
 package mx.edu.uth.gps_360;
 
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.InputType;
 import android.view.View;
+import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SearchView;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -59,7 +63,12 @@ public class ListaTrayectosActivity extends AppCompatActivity {
 
         rvTrayectos.setLayoutManager(new LinearLayoutManager(this));
 
-        adapter = new TrayectoAdapter(listaFiltrada, this::abrirTrayecto);
+        adapter = new TrayectoAdapter(
+                listaFiltrada,
+                this::abrirTrayecto,
+                this::mostrarDialogoRenombrar,
+                this::confirmarEliminarTrayecto
+        );
         rvTrayectos.setAdapter(adapter);
 
         usuario = getIntent().getStringExtra("usuario");
@@ -125,17 +134,10 @@ public class ListaTrayectosActivity extends AppCompatActivity {
                         TrayectoResponse body = response.body();
 
                         if (response.isSuccessful() && body != null && body.isEncontrado()) {
-                            List<Trayecto> listaFiltrada = new ArrayList<>(body.getTrayectos());
-
-
-
-
-
                             listaOriginal.clear();
                             listaOriginal.addAll(body.getTrayectos());
                             tvMensaje.setVisibility(View.GONE);
                             aplicarFiltroYOrden();
-
                         } else {
                             listaOriginal.clear();
                             listaFiltrada.clear();
@@ -154,6 +156,53 @@ public class ListaTrayectosActivity extends AppCompatActivity {
                         mostrarMensaje("Error de conexión con el servidor ");
                     }
                 });
+    }
+
+    private void mostrarDialogoRenombrar(Trayecto trayecto) {
+        if (trayecto == null) return;
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle("Renombrar trayecto");
+
+        final EditText input = new EditText(this);
+        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        input.setText(trayecto.getNombre());
+        input.setSelection(input.getText().length());
+        int padding = (int) (16 * getResources().getDisplayMetrics().density);
+        input.setPadding(padding, padding, padding, padding);
+        builder.setView(input);
+
+        builder.setPositiveButton("Guardar", (dialog, which) -> {
+            String nuevoNombre = input.getText().toString().trim();
+            if (nuevoNombre.isEmpty()) {
+                Toast.makeText(this, "El nombre no puede estar vacío", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            trayecto.setNombre(nuevoNombre);
+            aplicarFiltroYOrden();
+            Toast.makeText(this, "Nombre actualizado", Toast.LENGTH_SHORT).show();
+        });
+
+        builder.setNegativeButton("Cancelar", (dialog, which) -> dialog.cancel());
+        builder.show();
+    }
+
+    private void confirmarEliminarTrayecto(Trayecto trayecto) {
+        if (trayecto == null) return;
+
+        new AlertDialog.Builder(this)
+                .setTitle("Eliminar trayecto")
+                .setMessage("¿Deseas eliminar \"" + trayecto.getNombre() + "\"?")
+                .setPositiveButton("Eliminar", (DialogInterface dialog, int which) -> {
+                    listaOriginal.remove(trayecto);
+                    aplicarFiltroYOrden();
+                    if (listaOriginal.isEmpty()) {
+                        mostrarMensaje("Aún no tienes trayectos registrados");
+                    }
+                    Toast.makeText(this, "Trayecto eliminado", Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton("Cancelar", null)
+                .show();
     }
 
     private void aplicarFiltroYOrden() {

@@ -1,3 +1,17 @@
+## Ana Valeria Marquez Lucero: Modulo de Inicio de Sesión
+
+Se implementó el módulo de inicio de sesion y menu principal de la aplicación GPS 360 en Android Studio utilizando Java y realizando una conexion a la base ded atos para lograr el inicio de sesion
+
+**Funcionalidades implementadas
+-Pantalla de bienvenida.
+-Navegación hacia menú principal.
+-Menú principal con acceso a módulos.
+-Diseño personalizado.
+-Paleta de colores institucional.
+-Integración de logo de la aplicación.
+-Configuración de tema visual.
+-Conexion con base de datos
+
 ## Penelope Monserrat Cruz Juarez: Módulo de Captura de Trayectos
 
 Se implementó el módulo de captura de trayectos de la aplicación GPS 360 en Android Studio utilizando Java.

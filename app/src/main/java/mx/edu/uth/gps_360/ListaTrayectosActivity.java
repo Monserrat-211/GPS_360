@@ -6,6 +6,7 @@ import android.view.View;
 import android.widget.ImageButton;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -120,13 +121,18 @@ public class ListaTrayectosActivity extends AppCompatActivity {
                         progress.setVisibility(View.GONE);
                         TrayectoResponse body = response.body();
 
-                        if (response.isSuccessful() && body != null && body.isEncontrado()
-                                && body.getTrayectos() != null && !body.getTrayectos().isEmpty()) {
+                        if (response.isSuccessful() && body != null && body.isEncontrado()) {
+                            List<Trayecto> listaFiltrada = new ArrayList<>(body.getTrayectos());
+
+
+                           
+
 
                             listaOriginal.clear();
                             listaOriginal.addAll(body.getTrayectos());
                             tvMensaje.setVisibility(View.GONE);
                             aplicarFiltroYOrden();
+
                         } else {
                             listaOriginal.clear();
                             listaFiltrada.clear();

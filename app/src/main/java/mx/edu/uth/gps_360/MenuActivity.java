@@ -35,15 +35,10 @@ public class MenuActivity extends AppCompatActivity {
 
         });
 
-        btnLista.setOnClickListener(v ->
-
-                Toast.makeText(
-                        MenuActivity.this,
-                        "Lista de Trayectos",
-                        Toast.LENGTH_SHORT
-                ).show()
-
-        );
+        btnLista.setOnClickListener(v -> {
+            Intent intent = new Intent(MenuActivity.this, ListaTrayectosActivity.class);
+            startActivity(intent);
+        });
 
         btnMapa.setOnClickListener(v ->
 

@@ -21,6 +21,9 @@
             android:name=".CapturaTrayectoActivity"
             android:exported="false" />
         <activity
+            android:name=".ListaTrayectosActivity"
+            android:exported="false" />
+        <activity
             android:name=".MainActivity"
             android:exported="true">
             <intent-filter>

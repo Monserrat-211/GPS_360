@@ -124,6 +124,23 @@ public class MapaTrayectoActivity extends AppCompatActivity {
         tvInfoRecorrido.setText("Puntos registrados: " + puntosRuta.size());
         centrarRuta();
     }
+    private void mostrarEstadisticas(List<PuntoCoordenada> lista) {
+        double distanciaMetros = 0.0;
+        for (int i = 0; i < puntosRuta.size() - 1; i++) {
+            distanciaMetros += puntosRuta.get(i).distanceToAsDouble(puntosRuta.get(i + 1));
+        }
+
+        String textoDistancia = distanciaMetros >= 1000
+                ? String.format(java.util.Locale.getDefault(), "%.2f km", distanciaMetros / 1000.0)
+                : String.format(java.util.Locale.getDefault(), "%.0f m", distanciaMetros);
+
+        int minutosEstimados = Math.max(1, (int) Math.round((distanciaMetros / 1000.0) / 30.0 * 60.0));
+        String textoDuracion = minutosEstimados >= 60
+                ? (minutosEstimados / 60) + " h " + (minutosEstimados % 60) + " min"
+                : minutosEstimados + " min";
+
+        mostrarEstadisticas(lista);
+    }
 
     private Drawable crearIconoColoreado(int color) {
         Drawable base = ContextCompat.getDrawable(this, org.osmdroid.library.R.drawable.marker_default);

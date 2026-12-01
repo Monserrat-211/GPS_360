@@ -41,7 +41,7 @@ public class ListaTrayectosActivity extends AppCompatActivity {
     private final List<Trayecto> listaOriginal = new ArrayList<>();
     private final List<Trayecto> listaFiltrada = new ArrayList<>();
 
-    private int idUsuario;
+    private String usuario;
     private boolean masRecientesPrimero = true;
     private String textoBusquedaActual = "";
 
@@ -62,7 +62,10 @@ public class ListaTrayectosActivity extends AppCompatActivity {
         adapter = new TrayectoAdapter(listaFiltrada, this::abrirTrayecto);
         rvTrayectos.setAdapter(adapter);
 
-        idUsuario = getIntent().getIntExtra("id_usuario", 1);
+        usuario = getIntent().getStringExtra("usuario");
+        if (usuario == null) {
+            usuario = ""; // Si llega vacío, el PHP te mostrará todos los trayectos
+        }
 
         configurarBuscador();
         configurarOrdenamiento();
@@ -113,7 +116,7 @@ public class ListaTrayectosActivity extends AppCompatActivity {
         tvMensaje.setVisibility(View.GONE);
 
         WebApiAdapter.getApiService()
-                .ConsultarTrayectos(idUsuario)
+                .ConsultarTrayectos(usuario)
                 .enqueue(new Callback<TrayectoResponse>() {
                     @Override
                     public void onResponse(@NonNull Call<TrayectoResponse> call,
@@ -148,7 +151,7 @@ public class ListaTrayectosActivity extends AppCompatActivity {
                         listaOriginal.clear();
                         listaFiltrada.clear();
                         adapter.notifyDataSetChanged();
-                        mostrarMensaje("Sin conexión con el servidor");
+                        mostrarMensaje("Error de conexión con el servidor ");
                     }
                 });
     }
@@ -191,7 +194,7 @@ public class ListaTrayectosActivity extends AppCompatActivity {
 
     private void abrirTrayecto(Trayecto trayecto) {
         Intent intent = new Intent(ListaTrayectosActivity.this, MapaTrayectoActivity.class);
-        intent.putExtra("id_usuario", idUsuario);
+        intent.putExtra("usuario", usuario);
         intent.putExtra("trayecto", trayecto.getNombre());
         startActivity(intent);
     }

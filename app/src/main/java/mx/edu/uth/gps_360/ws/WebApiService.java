@@ -23,9 +23,9 @@ public interface WebApiService {
             @Query("longitud") double longitud
     );
 
-    @GET("consultar_trayectos.php")
+    @GET("listar_trayectos.php")
     Call<TrayectoResponse> ConsultarTrayectos(
-            @Query("id_usuario") int idUsuario
+            @Query("usuario") String usuario
     );
     @GET("consultar_coordenadas.php")
     Call<CoordenadasTrayectoResponse> consultarCoordenadas(

@@ -68,11 +68,14 @@ public class MapaTrayectoActivity extends AppCompatActivity {
         mapa.getController().setCenter(new GeoPoint(19.1678, -98.3742));
 
         usuario = getIntent().getStringExtra("usuario");
-        if (usuario == null || usuario.isEmpty()) {
-            usuario = String.valueOf(getIntent().getIntExtra("id_usuario", 1));
+        if (usuario == null) {
+            usuario = "";
         }
+
         nombreTrayecto = getIntent().getStringExtra("trayecto");
-        if (nombreTrayecto == null) nombreTrayecto = "";
+        if (nombreTrayecto == null) {
+            nombreTrayecto = "";
+        }
 
         tvTituloTrayecto.setText("Trayecto: " + nombreTrayecto);
 
@@ -96,7 +99,10 @@ public class MapaTrayectoActivity extends AppCompatActivity {
                                 && body.getCoordenadas() != null && !body.getCoordenadas().isEmpty()) {
                             dibujarRutaPersonalizada(body.getCoordenadas());
                         } else {
-                            tvInfoRecorrido.setText(body.getMensaje());
+                            String msg = (body != null && body.getMensaje() != null && !body.getMensaje().isEmpty())
+                                    ? body.getMensaje()
+                                    : "Sin coordenadas registradas";
+                            tvInfoRecorrido.setText(msg);
                         }
                     }
 
@@ -141,6 +147,7 @@ public class MapaTrayectoActivity extends AppCompatActivity {
         mapa.getOverlays().add(marcadorFin);
 
         mostrarEstadisticas(lista);
+        mapa.invalidate();
         centrarRuta();
     }
 

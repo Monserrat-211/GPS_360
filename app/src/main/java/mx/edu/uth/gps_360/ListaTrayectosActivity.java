@@ -128,7 +128,7 @@ public class ListaTrayectosActivity extends AppCompatActivity {
                             List<Trayecto> listaFiltrada = new ArrayList<>(body.getTrayectos());
 
 
-                           
+
 
 
                             listaOriginal.clear();
@@ -194,7 +194,7 @@ public class ListaTrayectosActivity extends AppCompatActivity {
 
     private void abrirTrayecto(Trayecto trayecto) {
         Intent intent = new Intent(ListaTrayectosActivity.this, MapaTrayectoActivity.class);
-        intent.putExtra("usuario", usuario);
+        intent.putExtra("usuario", usuario != null ? usuario : "");
         intent.putExtra("trayecto", trayecto.getNombre());
         startActivity(intent);
     }

@@ -9,7 +9,10 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
 import androidx.core.graphics.drawable.DrawableCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import org.osmdroid.config.Configuration;
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory;
@@ -19,8 +22,11 @@ import org.osmdroid.views.MapView;
 import org.osmdroid.views.overlay.Marker;
 import org.osmdroid.views.overlay.Polyline;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 import mx.edu.uth.gps_360.dto.CoordenadasTrayectoResponse;
 import mx.edu.uth.gps_360.dto.PuntoCoordenada;
@@ -36,7 +42,7 @@ public class MapaTrayectoActivity extends AppCompatActivity {
     protected TextView tvInfoRecorrido;
     protected final List<GeoPoint> puntosRuta = new ArrayList<>();
 
-    private int idUsuario;
+    private String usuario;
     private String nombreTrayecto;
 
     @Override
@@ -46,30 +52,41 @@ public class MapaTrayectoActivity extends AppCompatActivity {
         Configuration.getInstance().setOsmdroidBasePath(getCacheDir());
         setContentView(R.layout.activity_mapa_trayecto);
 
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            return insets;
+        });
+
         tvTituloTrayecto = findViewById(R.id.tvTituloTrayecto);
         tvInfoRecorrido = findViewById(R.id.tvInfoRecorrido);
         mapa = findViewById(R.id.mapa);
 
         mapa.setTileSource(TileSourceFactory.MAPNIK);
         mapa.setMultiTouchControls(true);
+        mapa.getController().setZoom(15.0);
+        mapa.getController().setCenter(new GeoPoint(19.1678, -98.3742));
 
-        idUsuario = getIntent().getIntExtra("id_usuario", 1);
+        usuario = getIntent().getStringExtra("usuario");
+        if (usuario == null || usuario.isEmpty()) {
+            usuario = String.valueOf(getIntent().getIntExtra("id_usuario", 1));
+        }
         nombreTrayecto = getIntent().getStringExtra("trayecto");
         if (nombreTrayecto == null) nombreTrayecto = "";
 
         tvTituloTrayecto.setText("Trayecto: " + nombreTrayecto);
 
-        cargarRuta();
-
         findViewById(R.id.fabCentrarRuta).setOnClickListener(v -> {
             centrarRuta();
             Toast.makeText(this, "Ruta centrada", Toast.LENGTH_SHORT).show();
         });
+
+        cargarRuta();
     }
 
     private void cargarRuta() {
         WebApiAdapter.getApiService()
-                .consultarCoordenadas(idUsuario, nombreTrayecto)
+                .consultarCoordenadas(usuario, nombreTrayecto)
                 .enqueue(new Callback<CoordenadasTrayectoResponse>() {
                     @Override
                     public void onResponse(@NonNull Call<CoordenadasTrayectoResponse> call,
@@ -79,7 +96,7 @@ public class MapaTrayectoActivity extends AppCompatActivity {
                                 && body.getCoordenadas() != null && !body.getCoordenadas().isEmpty()) {
                             dibujarRutaPersonalizada(body.getCoordenadas());
                         } else {
-                            tvInfoRecorrido.setText("Sin coordenadas registradas");
+                            tvInfoRecorrido.setText(body.getMensaje());
                         }
                     }
 
@@ -110,7 +127,7 @@ public class MapaTrayectoActivity extends AppCompatActivity {
         marcadorInicio.setPosition(inicio);
         marcadorInicio.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
         marcadorInicio.setTitle("Inicio del recorrido");
-        marcadorInicio.setSnippet(String.format("Lat: %.5f, Lon: %.5f", inicio.getLatitude(), inicio.getLongitude()));
+        marcadorInicio.setSnippet(String.format(Locale.getDefault(), "Lat: %.5f, Lon: %.5f", inicio.getLatitude(), inicio.getLongitude()));
         marcadorInicio.setIcon(crearIconoColoreado(Color.parseColor("#2E7D32")));
         mapa.getOverlays().add(marcadorInicio);
 
@@ -119,13 +136,14 @@ public class MapaTrayectoActivity extends AppCompatActivity {
         marcadorFin.setPosition(fin);
         marcadorFin.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
         marcadorFin.setTitle("Fin del recorrido");
-        marcadorFin.setSnippet(String.format("Lat: %.5f, Lon: %.5f", fin.getLatitude(), fin.getLongitude()));
+        marcadorFin.setSnippet(String.format(Locale.getDefault(), "Lat: %.5f, Lon: %.5f", fin.getLatitude(), fin.getLongitude()));
         marcadorFin.setIcon(crearIconoColoreado(Color.parseColor("#C62828")));
         mapa.getOverlays().add(marcadorFin);
 
         mostrarEstadisticas(lista);
         centrarRuta();
     }
+
     private void mostrarEstadisticas(List<PuntoCoordenada> lista) {
         double distanciaMetros = 0.0;
         for (int i = 0; i < puntosRuta.size() - 1; i++) {
@@ -133,15 +151,35 @@ public class MapaTrayectoActivity extends AppCompatActivity {
         }
 
         String textoDistancia = distanciaMetros >= 1000
-                ? String.format(java.util.Locale.getDefault(), "%.2f km", distanciaMetros / 1000.0)
-                : String.format(java.util.Locale.getDefault(), "%.0f m", distanciaMetros);
+                ? String.format(Locale.getDefault(), "%.2f km", distanciaMetros / 1000.0)
+                : String.format(Locale.getDefault(), "%.0f m", distanciaMetros);
 
+        String textoDuracion = calcularDuracionReal(lista, distanciaMetros);
+
+        tvInfoRecorrido.setText("Distancia: " + textoDistancia + "  •  Duración: " + textoDuracion + "  •  Puntos: " + lista.size());
+    }
+
+    private String calcularDuracionReal(List<PuntoCoordenada> lista, double distanciaMetros) {
+        try {
+            if (lista.size() >= 2 && lista.get(0).getFechaActualizacion() != null
+                    && lista.get(lista.size() - 1).getFechaActualizacion() != null) {
+                SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
+                Date inicio = sdf.parse(lista.get(0).getFechaActualizacion());
+                Date fin = sdf.parse(lista.get(lista.size() - 1).getFechaActualizacion());
+                if (inicio != null && fin != null) {
+                    long diffSegundos = Math.abs(fin.getTime() - inicio.getTime()) / 1000;
+                    long horas = diffSegundos / 3600;
+                    long minutos = (diffSegundos % 3600) / 60;
+                    long segundos = diffSegundos % 60;
+                    if (horas > 0) return horas + " h " + minutos + " min";
+                    if (minutos > 0) return minutos + " min " + segundos + " s";
+                    return segundos + " s";
+                }
+            }
+        } catch (Exception ignored) {
+        }
         int minutosEstimados = Math.max(1, (int) Math.round((distanciaMetros / 1000.0) / 30.0 * 60.0));
-        String textoDuracion = minutosEstimados >= 60
-                ? (minutosEstimados / 60) + " h " + (minutosEstimados % 60) + " min"
-                : minutosEstimados + " min";
-
-        tvInfoRecorrido.setText("Distancia: " + textoDistancia + "  •  Duración: ~" + textoDuracion + "  •  Puntos: " + lista.size());
+        return "~" + minutosEstimados + " min";
     }
 
     private Drawable crearIconoColoreado(int color) {

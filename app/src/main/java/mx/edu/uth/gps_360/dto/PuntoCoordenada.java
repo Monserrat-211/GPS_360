@@ -1,9 +1,13 @@
 package mx.edu.uth.gps_360.dto;
 
+import com.google.gson.annotations.SerializedName;
+
 public class PuntoCoordenada {
     private double latitud;
     private double longitud;
-    private String fecha;
+
+    @SerializedName("fecha_actualizacion")
+    private String fechaActualizacion;
 
     public double getLatitud() {
         return latitud;
@@ -13,7 +17,7 @@ public class PuntoCoordenada {
         return longitud;
     }
 
-    public String getFecha() {
-        return fecha;
+    public String getFechaActualizacion() {
+        return fechaActualizacion;
     }
 }

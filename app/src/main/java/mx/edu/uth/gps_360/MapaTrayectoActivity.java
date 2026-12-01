@@ -60,6 +60,11 @@ public class MapaTrayectoActivity extends AppCompatActivity {
         tvTituloTrayecto.setText("Trayecto: " + nombreTrayecto);
 
         cargarRuta();
+
+        findViewById(R.id.fabCentrarRuta).setOnClickListener(v -> {
+            centrarRuta();
+            Toast.makeText(this, "Ruta centrada", Toast.LENGTH_SHORT).show();
+        });
     }
 
     private void cargarRuta() {
@@ -101,7 +106,6 @@ public class MapaTrayectoActivity extends AppCompatActivity {
         linea.getOutlinePaint().setStrokeWidth(12f);
         mapa.getOverlays().add(linea);
 
-        // Marcador de Inicio (Verde)
         GeoPoint inicio = puntosRuta.get(0);
         Marker marcadorInicio = new Marker(mapa);
         marcadorInicio.setPosition(inicio);
@@ -111,7 +115,6 @@ public class MapaTrayectoActivity extends AppCompatActivity {
         marcadorInicio.setIcon(crearIconoColoreado(Color.parseColor("#2E7D32")));
         mapa.getOverlays().add(marcadorInicio);
 
-        // Marcador de Fin (Rojo)
         GeoPoint fin = puntosRuta.get(puntosRuta.size() - 1);
         Marker marcadorFin = new Marker(mapa);
         marcadorFin.setPosition(fin);

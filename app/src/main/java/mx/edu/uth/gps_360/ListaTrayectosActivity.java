@@ -184,7 +184,7 @@ public class ListaTrayectosActivity extends AppCompatActivity {
     }
 
     private void abrirTrayecto(Trayecto trayecto) {
-        Intent intent = new Intent(ListaTrayectosActivity.this, MapaTrayectoActvity.class);
+        Intent intent = new Intent(ListaTrayectosActivity.this, MapaTrayectoActivity.class);
         intent.putExtra("id_usuario", idUsuario);
         intent.putExtra("trayecto", trayecto.getNombre());
         startActivity(intent);

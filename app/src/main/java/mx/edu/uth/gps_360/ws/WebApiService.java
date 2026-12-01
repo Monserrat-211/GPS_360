@@ -1,6 +1,7 @@
 package mx.edu.uth.gps_360.ws;
 
 import mx.edu.uth.gps_360.dto.CoordenadaResponse;
+import mx.edu.uth.gps_360.dto.CoordenadasTrayectoResponse;
 import mx.edu.uth.gps_360.dto.TrayectoResponse;
 import mx.edu.uth.gps_360.dto.UsuarioResponse;
 import retrofit2.Call;
@@ -26,6 +27,9 @@ public interface WebApiService {
     Call<TrayectoResponse> ConsultarTrayectos(
             @Query("id_usuario") int idUsuario
     );
-
-
+    @GET("consultar_coordenadas.php")
+    Call<CoordenadasTrayectoResponse> consultarCoordenadas(
+            @Query("id_usuario") int idUsuario,
+            @Query("trayecto") String trayecto
+    );
 }

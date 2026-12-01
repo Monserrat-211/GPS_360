@@ -48,3 +48,19 @@ Se implementó el módulo de lista de trayectos de la aplicación GPS 360 en And
 - Gestión eficiente de la información almacenada para mejorar la experiencia del usuario.
 - Integración con el sistema general de la aplicación GPS 360.
 - Compatibilidad con dispositivos Android desarrollados en Android Studio utilizando Java.
+
+-  ## Daniel Perez Rios
+
+Se implemento la función para renombrar y/o eliminar trayectos
+### Funcionalidades implementadas
+
+- Se agregaron callbacks y menú contextual (PopupMenu / pulsación larga) en TrayectoAdapter para renombrar y eliminar ítems.
+- Se incorporó el botón btnOpciones dentro de item_trayecto.xml y se limpió el layout de lista_trayectos_activity.xml.
+- Se implementaron los diálogos de renombrado y confirmación de eliminación en ListaTrayectosActivity actualizando la lista local.
+
+- ## David Romero Tochihuitl
+- Se agrego  mapa con ruta y marcadores
+- Se agrego calculo y distancio tatal de recorrido
+- Se agrego un botón para centrar y re encuadrar
+
+

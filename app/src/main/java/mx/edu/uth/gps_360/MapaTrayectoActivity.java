@@ -99,7 +99,6 @@ public class MapaTrayectoActivity extends AppCompatActivity {
             puntosRuta.add(new GeoPoint(p.getLatitud(), p.getLongitud()));
         }
 
-        // Línea personalizada en color azul vibrante con bordes redondeados
         Polyline linea = new Polyline(mapa);
         linea.setPoints(puntosRuta);
         linea.getOutlinePaint().setColor(Color.parseColor("#1E88E5"));
@@ -124,7 +123,7 @@ public class MapaTrayectoActivity extends AppCompatActivity {
         marcadorFin.setIcon(crearIconoColoreado(Color.parseColor("#C62828")));
         mapa.getOverlays().add(marcadorFin);
 
-        tvInfoRecorrido.setText("Puntos registrados: " + puntosRuta.size());
+        mostrarEstadisticas(lista);
         centrarRuta();
     }
     private void mostrarEstadisticas(List<PuntoCoordenada> lista) {
@@ -142,7 +141,7 @@ public class MapaTrayectoActivity extends AppCompatActivity {
                 ? (minutosEstimados / 60) + " h " + (minutosEstimados % 60) + " min"
                 : minutosEstimados + " min";
 
-        mostrarEstadisticas(lista);
+        tvInfoRecorrido.setText("Distancia: " + textoDistancia + "  •  Duración: ~" + textoDuracion + "  •  Puntos: " + lista.size());
     }
 
     private Drawable crearIconoColoreado(int color) {

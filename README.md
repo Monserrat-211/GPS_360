@@ -1,3 +1,12 @@
+## Ana Valeria Marquez Lucero: Modulo de Inicio de Sesión
+
+
+
+
+
+
+
+
 ## Penelope Monserrat Cruz Juarez: Módulo de Captura de Trayectos
 
 Se implementó el módulo de captura de trayectos de la aplicación GPS 360 en Android Studio utilizando Java.
